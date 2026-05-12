@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NutriAI">
+<meta name="description" content="Tu asistente de salud y nutrición inteligente">
+<title>NutriAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{
+  min-height:100%;background:#080b12;color:#e8eaf0;
+  font-family:'DM Sans',sans-serif;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 20% -10%,rgba(0,255,140,.07) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 110%,rgba(0,180,255,.06) 0%,transparent 60%);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.06);
+  backdrop-filter:blur(12px);position:sticky;top:0;z-index:100;
+  background:rgba(8,11,18,.88);padding-top:calc(16px + env(safe-area-inset-top));
+}
+.logo{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;letter-spacing:-.03em;
+  background:linear-gradient(135deg,#00ff8c,#00c8ff);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text}
+.tagline{font-size:.68rem;color:rgba(255,255,255,.35);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.lang-btn{background:rgba(0,255,140,.08);border:1px solid rgba(0,255,140,.25);color:#00ff8c;
+  padding:6px 14px;border-radius:20px;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer}
+
+.nav{display:flex;gap:4px;padding:12px 16px;overflow-x:auto;border-bottom:1px solid rgba(255,255,255,.05);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{background:transparent;border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.45);
+  padding:8px 14px;border-radius:24px;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:all .2s}
+.nav-btn.active{background:rgba(0,255,140,.12);border-color:rgba(0,255,140,.4);color:#00ff8c}
+
+.main{padding:24px 16px;max-width:600px;margin:0 auto}
+.section-title{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+.section-sub{color:rgba(255,255,255,.4);font-size:.84rem;margin-bottom:24px}
+
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:20px;margin-bottom:16px}
+.card-title{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:rgba(255,255,255,.6);
+  margin-bottom:14px;text-transform:uppercase;letter-spacing:.06em}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+label{display:block;font-size:.75rem;color:rgba(255,255,255,.45);margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
+input,select,textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  color:#e8eaf0;padding:11px 12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;
+  outline:none;appearance:none;-webkit-appearance:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:rgba(0,255,140,.4)}
+select option{background:#0f1520}
+textarea{resize:vertical;min-height:75px}
+
+.btn{background:linear-gradient(135deg,#00ff8c,#00c8ff);border:none;color:#080b12;
+  padding:13px 24px;border-radius:12px;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:opacity .2s}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);
+  padding:7px 14px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer}
+
+.result-box{background:rgba(0,255,140,.05);border:1px solid rgba(0,255,140,.2);border-radius:14px;
+  padding:20px;margin-top:18px;white-space:pre-wrap;font-size:.88rem;line-height:1.8;color:#d4f5e4}
+
+.big-cal{text-align:center;padding:20px 0 6px}
+.big-cal-num{font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;
+  background:linear-gradient(135deg,#00ff8c,#00c8ff);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.big-cal-label{color:rgba(255,255,255,.35);font-size:.78rem;margin-top:4px;letter-spacing:.06em;text-transform:uppercase}
+
+.sub-stats{display:flex;gap:20px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.sub-stat{text-align:center}
+.sub-stat-l{color:rgba(255,255,255,.35);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.sub-stat-v{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;color:#e8eaf0}
+
+.macro-bars{display:flex;flex-direction:column;gap:14px}
+.macro-head{display:flex;justify-content:space-between;margin-bottom:6px}
+.macro-name{font-size:.82rem;color:rgba(255,255,255,.55)}
+.macro-val{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700}
+.bar-bg{height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width 1.2s ease}
+
+.per-meal-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0}
+.per-meal-item{text-align:center;padding:14px 0;border-right:1px solid rgba(255,255,255,.06)}
+.per-meal-item:last-child{border-right:none}
+.per-meal-l{color:rgba(255,255,255,.38);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.per-meal-v{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem}
+
+.upload-zone{border:2px dashed rgba(0,255,140,.25);border-radius:14px;padding:32px 16px;
+  text-align:center;cursor:pointer;position:relative;transition:all .2s}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:2.2rem;margin-bottom:8px}
+.upload-text{color:rgba(255,255,255,.45);font-size:.84rem}
+.upload-preview{max-width:180px;border-radius:10px;margin:12px auto 0;display:block}
+
+.note{font-size:.75rem;color:rgba(255,255,255,.3);margin-top:8px;font-style:italic;line-height:1.5}
+
+.progress-list{display:flex;flex-direction:column;gap:10px}
+.progress-item{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:14px 16px}
+.progress-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.progress-date{font-size:.78rem;color:rgba(255,255,255,.4)}
+.progress-weight{font-family:'Syne',sans-serif;font-weight:700;color:#00ff8c}
+.progress-summary{font-size:.8rem;color:rgba(255,255,255,.45);line-height:1.55}
+
+.empty-state{text-align:center;padding:60px 20px;color:rgba(255,255,255,.25)}
+.empty-icon{font-size:3rem;margin-bottom:12px}
+
+.toast{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom));right:16px;left:16px;
+  background:rgba(0,255,140,.15);border:1px solid rgba(0,255,140,.4);color:#00ff8c;
+  padding:12px 20px;border-radius:10px;font-size:.88rem;font-weight:500;z-index:999;
+  text-align:center;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.install-banner{background:rgba(0,200,255,.08);border:1px solid rgba(0,200,255,.25);
+  border-radius:12px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.install-banner-text{flex:1;font-size:.82rem;color:rgba(255,255,255,.7);line-height:1.5}
+.install-btn{background:rgba(0,200,255,.2);border:1px solid rgba(0,200,255,.4);color:#00c8ff;
+  padding:8px 14px;border-radius:8px;font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;
+  cursor:pointer;white-space:nowrap}
+
+.tab{display:none}.tab.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div>
+    <div class="logo">NutriAI</div>
+    <div class="tagline" id="tagline">Tu asistente de salud inteligente</div>
+  </div>
+  <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="setTab(0)" id="nav0">👤 Perfil</button>
+  <button class="nav-btn" onclick="setTab(1)" id="nav1">📸 Análisis</button>
+  <button class="nav-btn" onclick="setTab(2)" id="nav2">🔥 Calorías</button>
+  <button class="nav-btn" onclick="setTab(3)" id="nav3">🍽️ Recetas</button>
+  <button class="nav-btn" onclick="setTab(4)" id="nav4">📈 Progreso</button>
+</nav>
+
+<div class="main">
+
+  <!-- INSTALL BANNER -->
+  <div class="install-banner" id="installBanner" style="display:none">
+    <div>📲</div>
+    <div class="install-banner-text" id="installText">Instala NutriAI en tu móvil para usarla sin conexión</div>
+    <button class="install-btn" id="installBtn" onclick="installApp()">Instalar</button>
+  </div>
+
+  <!-- TAB 0: PERFIL -->
+  <div class="tab active" id="tab0">
+    <div class="section-title" id="t-profileTitle">Tu Perfil</div>
+    <div class="section-sub" id="t-profileSub">Configura tus datos para un plan 100% personalizado</div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div><label id="l-name">Nombre</label><input id="p-name" placeholder="Tu nombre"></div>
+        <div><label id="l-age">Edad</label><input id="p-age" type="number" placeholder="25"></div>
+        <div>
+          <label id="l-sex">Sexo</label>
+          <select id="p-sex">
+            <option value="male" id="o-male">Masculino</option>
+            <option value="female" id="o-female">Femenino</option>
+          </select>
+        </div>
+        <div>
+          <label id="l-goal">Objetivo</label>
+          <select id="p-goal">
+            <option value="0" id="o-goal0">Ganar masa muscular</option>
+            <option value="1" id="o-goal1">Definir (perder grasa)</option>
+            <option value="2" id="o-goal2">Mantener peso</option>
+          </select>
+        </div>
+        <div><label id="l-weight">Peso (kg)</label><input id="p-weight" type="number" placeholder="70"></div>
+        <div><label id="l-height">Altura (cm)</label><input id="p-height" type="number" placeholder="175"></div>
+      </div>
+      <div style="margin-top:12px">
+        <label id="l-activity">Nivel de Actividad</label>
+        <select id="p-activity">
+          <option value="0" id="o-act0">Sedentario (sin ejercicio)</option>
+          <option value="1" id="o-act1">Ligero (1-3 días/semana)</option>
+          <option value="2" id="o-act2">Moderado (3-5 días/semana)</option>
+          <option value="3" id="o-act3">Activo (6-7 días/semana)</option>
+          <option value="4" id="o-act4">Muy activo (atleta profesional)</option>
+        </select>
+      </div>
+      <div style="margin-top:12px">
+        <label id="l-sport">Deporte practicado</label>
+        <input id="p-sport" placeholder="ej: fútbol, crossfit, natación...">
+      </div>
+      <div style="margin-top:18px">
+        <button class="btn" onclick="saveProfile()">💾 <span id="t-save">Guardar Perfil</span></button>
+      </div>
+    </div>
+
+    <div class="card" id="profileSavedCard" style="display:none;border-color:rgba(0,255,140,.15)">
+      <div class="card-title">✅ <span id="t-savedLabel">Perfil Guardado</span></div>
+      <div id="profileSavedContent"></div>
+    </div>
+  </div>
+
+  <!-- TAB 1: ANÁLISIS CORPORAL -->
+  <div class="tab" id="tab1">
+    <div class="section-title" id="t-bodyTitle">Análisis Corporal con IA</div>
+    <div class="section-sub" id="t-bodySub">Sube una foto y añade tus medidas para estimar tu % de grasa</div>
+
+    <div class="card">
+      <div class="card-title">📸 <span id="t-uploadPhoto">Subir foto de progreso</span></div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" accept="image/*" id="photoInput" onchange="handlePhoto(event)">
+        <div id="uploadContent">
+          <div class="upload-icon">📷</div>
+          <div class="upload-text" id="t-uploadText">Toca para seleccionar una foto</div>
+        </div>
+      </div>
+      <p class="note" id="t-photoNote">ℹ️ La foto es opcional. Con medidas y datos del perfil es suficiente.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📏 <span id="t-measurements">Medidas Corporales (cm)</span></div>
+      <div class="grid-3">
+        <div><label id="l-neck">Cuello</label><input id="m-neck" type="number" placeholder="cm"></div>
+        <div><label id="l-chest">Pecho</label><input id="m-chest" type="number" placeholder="cm"></div>
+        <div><label id="l-waist">Cintura</label><input id="m-waist" type="number" placeholder="cm"></div>
+        <div><label id="l-hips">Caderas</label><input id="m-hips" type="number" placeholder="cm"></div>
+        <div><label id="l-bicep">Bíceps</label><input id="m-bicep" type="number" placeholder="cm"></div>
+        <div><label id="l-thigh">Muslo</label><input id="m-thigh" type="number" placeholder="cm"></div>
+        <div><label id="l-calf">Gemelo</label><input id="m-calf" type="number" placeholder="cm"></div>
+      </div>
+    </div>
+
+    <button class="btn" id="analyzeBtn" onclick="analyzeBody()">🔍 <span id="t-analyzeBody">Analizar con IA</span></button>
+    <p class="note" id="bodyProfileNote" style="margin-top:8px;display:none">⚠️ <span id="t-profileNeeded">Completa tu perfil primero (peso, altura, edad).</span></p>
+
+    <div id="bodyResultWrap" style="display:none">
+      <div class="card-title" style="margin-top:22px;margin-bottom:0">🧬 <span id="t-bodyResult">Resultado del Análisis</span></div>
+      <div class="result-box" id="bodyResultBox"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CALORÍAS -->
+  <div class="tab" id="tab2">
+    <div class="section-title" id="t-calTitle">Calorías & Macros</div>
+    <div class="section-sub" id="t-calSub">Plan nutricional personalizado según tu objetivo</div>
+
+    <div class="card">
+      <label id="l-mealsCount">Número de comidas al día</label>
+      <select id="mealCount">
+        <option value="2">2 comidas</option>
+        <option value="3">3 comidas</option>
+        <option value="4" selected>4 comidas</option>
+        <option value="5">5 comidas</option>
+        <option value="6">6 comidas</option>
+      </select>
+    </div>
+
+    <button class="btn" id="calBtn" onclick="calculateCals()">⚡ <span id="t-calculate">Calcular mi Plan</span></button>
+    <p class="note" id="calProfileNote" style="margin-top:8px;display:none">⚠️ <span id="t-profileNeededCal">Completa tu perfil primero.</span></p>
+
+    <div id="calResultWrap" style="display:none;margin-top:22px">
+      <div class="card">
+        <div class="big-cal">
+          <div class="big-cal-num" id="cal-total">—</div>
+          <div class="big-cal-label" id="t-dailyCals">Calorías Diarias kcal</div>
+        </div>
+        <div class="sub-stats">
+          <div class="sub-stat"><div class="sub-stat-l">TDEE</div><div class="sub-stat-v" id="cal-tdee">—</div></div>
+          <div class="sub-stat"><div class="sub-stat-l" id="t-perMeal">Por Comida</div><div class="sub-stat-v" id="cal-permeal">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🥗 <span id="t-macros">Distribución de Macros</span></div>
+        <div class="macro-bars">
+          <div>
+            <div class="macro-head">
+              <span class="macro-name" id="t-protein">Proteínas</span>
+              <span class="macro-val" id="cal-prot-val" style="color:#00ff8c"></span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-prot" style="background:#00ff8c;width:0%"></div></div>
+          </div>
+          <div>
+            <div class="macro-head">
+              <span class="macro-name" id="t-carbs">Carbohidratos</span>
+              <span class="macro-val" id="cal-carb-val" style="color:#00c8ff"></span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-carb" style="background:#00c8ff;width:0%"></div></div>
+          </div>
+          <div>
+            <div class="macro-head">
+              <span class="macro-name" id="t-fats">Grasas</span>
+              <span class="macro-val" id="cal-fat-val" style="color:#ffb347"></span>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-fat" style="background:#ffb347;width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🍽️ <span id="t-perMealTitle">Por Comida</span></div>
+        <div class="per-meal-grid">
+          <div class="per-meal-item">
+            <div class="per-meal-l" id="t-pm-prot">Proteínas</div>
+            <div class="per-meal-v" id="pm-prot" style="color:#00ff8c">—</div>
+          </div>
+          <div class="per-meal-item">
+            <div class="per-meal-l" id="t-pm-carb">Carbos</div>
+            <div class="per-meal-v" id="pm-carb" style="color:#00c8ff">—</div>
+          </div>
+          <div class="per-meal-item">
+            <div class="per-meal-l" id="t-pm-fat">Grasas</div>
+            <div class="per-meal-v" id="pm-fat" style="color:#ffb347">—</div>
+          </div>
+        </div>
+      </div>
+      <div class="result-box" id="cal-explanation"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RECETAS -->
+  <div class="tab" id="tab3">
+    <div class="section-title" id="t-recipeTitle">Recetas con IA</div>
+    <div class="section-sub" id="t-recipeSub">Genera recetas adaptadas a tus macros y objetivo</div>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label id="l-mealType">Tipo de comida</label>
+          <select id="mealType">
+            <option value="Desayuno" id="o-mt0">Desayuno</option>
+            <option value="Almuerzo" id="o-mt1">Almuerzo</option>
+            <option value="Merienda" id="o-mt2">Merienda</option>
+            <option value="Cena" id="o-mt3">Cena</option>
+          </select>
+        </div>
+        <div>
+          <label id="l-cookMethod">Método de cocción</label>
+          <select id="cookMethod">
+            <option value="Vitrocerámica" id="o-cm0">Vitrocerámica</option>
+            <option value="Airfryer" id="o-cm1">Airfryer</option>
+            <option value="Horno" id="o-cm2">Horno</option>
+            <option value="Microondas" id="o-cm3">Microondas</option>
+            <option value="Sin cocción" id="o-cm4">Sin cocción</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label id="l-ingredients">Ingredientes que tienes (opcional)</label>
+        <textarea id="userIngredients" placeholder="ej: pollo, arroz, brócoli..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn" id="recipeBtn" onclick="generateRecipe()">👨‍🍳 <span id="t-generateRecipe">Generar Receta</span></button>
+
+    <div id="recipeResultBox" class="result-box" style="display:none;margin-top:20px"></div>
+  </div>
+
+  <!-- TAB 4: PROGRESO -->
+  <div class="tab" id="tab4">
+    <div class="section-title" id="t-progressTitle">Mi Progreso</div>
+    <div class="section-sub" id="t-progressSub">Historial de análisis y medidas</div>
+    <div id="progressList"></div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let lang = localStorage.getItem('nutriai_lang') || 'es';
+let photoBase64 = null;
+let calResult = null;
+let deferredPrompt = null;
+
+const STORAGE_KEY = 'nutriai_v2';
+function load() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
+function save(updates) {
+  const current = load();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({...current, ...updates}));
+}
+
+// ── Translations ──────────────────────────────────────────────────────────────
+const TR = {
+  es: {
+    tagline:'Tu asistente de salud inteligente',langBtn:'EN',
+    nav:['👤 Perfil','📸 Análisis','🔥 Calorías','🍽️ Recetas','📈 Progreso'],
+    profileTitle:'Tu Perfil',profileSub:'Configura tus datos para un plan 100% personalizado',
+    name:'Nombre',age:'Edad',sex:'Sexo',male:'Masculino',female:'Femenino',
+    weight:'Peso (kg)',height:'Altura (cm)',activity:'Nivel de Actividad',sport:'Deporte practicado',
+    goal:'Objetivo',goals:['Ganar masa muscular','Definir (perder grasa)','Mantener peso'],
+    acts:['Sedentario (sin ejercicio)','Ligero (1-3 días/semana)','Moderado (3-5 días/semana)','Activo (6-7 días/semana)','Muy activo (atleta profesional)'],
+    save:'Guardar Perfil',saved:'¡Perfil guardado!',savedLabel:'Perfil Guardado',
+    uploadPhoto:'Subir foto de progreso',uploadText:'Toca para seleccionar una foto',
+    photoNote:'ℹ️ La foto es opcional. Con medidas y datos del perfil es suficiente.',
+    measurements:'Medidas Corporales (cm)',neck:'Cuello',chest:'Pecho',waist:'Cintura',
+    hips:'Caderas',bicep:'Bíceps',thigh:'Muslo',calf:'Gemelo',
+    analyzeBody:'Analizar con IA',analyzing:'Analizando...',bodyResult:'Resultado del Análisis',
+    profileNeeded:'Completa tu perfil primero (peso, altura, edad).',
+    calTitle:'Calorías & Macros',calSub:'Plan nutricional personalizado según tu objetivo',
+    mealsCount:'Número de comidas al día',mealsOpts:['2 comidas','3 comidas','4 comidas','5 comidas','6 comidas'],
+    calculate:'Calcular mi Plan',calculating:'Calculando...',profileNeededCal:'Completa tu perfil primero.',
+    dailyCals:'Calorías Diarias kcal',perMeal:'Por Comida',macros:'Distribución de Macros',
+    protein:'Proteínas',carbs:'Carbohidratos',fats:'Grasas',
+    recipeTitle:'Recetas con IA',recipeSub:'Genera recetas adaptadas a tus macros y objetivo',
+    mealType:'Tipo de comida',mealTypes:['Desayuno','Almuerzo','Merienda','Cena'],
+    cookMethod:'Método de cocción',cookMethods:['Vitrocerámica','Airfryer','Horno','Microondas','Sin cocción'],
+    ingredients:'Ingredientes que tienes (opcional)',ingPlaceholder:'ej: pollo, arroz, brócoli...',
+    generateRecipe:'Generar Receta',generatingRecipe:'Creando receta...',
+    progressTitle:'Mi Progreso',progressSub:'Historial de análisis y medidas',
+    noProgress:'Aún no hay registros. ¡Haz tu primer análisis corporal!',
+    deleteEntry:'Eliminar',installText:'📲 Instala NutriAI en tu móvil para acceso rápido',installBtn:'Instalar',
+    profileSavedTitle:'Perfil Guardado',nameLbl:'Nombre',goalLbl:'Objetivo',weightLbl:'Peso',heightLbl:'Altura',
+  },
+  en: {
+    tagline:'Your intelligent health assistant',langBtn:'ES',
+    nav:['👤 Profile','📸 Analysis','🔥 Calories','🍽️ Recipes','📈 Progress'],
+    profileTitle:'Your Profile',profileSub:'Set up your data for a 100% personalized plan',
+    name:'Name',age:'Age',sex:'Sex',male:'Male',female:'Female',
+    weight:'Weight (kg)',height:'Height (cm)',activity:'Activity Level',sport:'Sport practiced',
+    goal:'Goal',goals:['Gain muscle mass','Define (lose fat)','Maintain weight'],
+    acts:['Sedentary (no exercise)','Light (1-3 days/week)','Moderate (3-5 days/week)','Active (6-7 days/week)','Very active (professional athlete)'],
+    save:'Save Profile',saved:'Profile saved!',savedLabel:'Saved Profile',
+    uploadPhoto:'Upload progress photo',uploadText:'Tap to select a photo',
+    photoNote:'ℹ️ Photo is optional. Measurements and profile data are sufficient.',
+    measurements:'Body Measurements (cm)',neck:'Neck',chest:'Chest',waist:'Waist',
+    hips:'Hips',bicep:'Bicep',thigh:'Thigh',calf:'Calf',
+    analyzeBody:'Analyze with AI',analyzing:'Analyzing...',bodyResult:'Analysis Result',
+    profileNeeded:'Complete your profile first (weight, height, age).',
+    calTitle:'Calories & Macros',calSub:'Personalized nutrition plan based on your goal',
+    mealsCount:'Number of meals per day',mealsOpts:['2 meals','3 meals','4 meals','5 meals','6 meals'],
+    calculate:'Calculate My Plan',calculating:'Calculating...',profileNeededCal:'Complete your profile first.',
+    dailyCals:'Daily Calories kcal',perMeal:'Per Meal',macros:'Macro Distribution',
+    protein:'Protein',carbs:'Carbohydrates',fats:'Fats',
+    recipeTitle:'AI Recipes',recipeSub:'Generate recipes adapted to your macros and goal',
+    mealType:'Meal type',mealTypes:['Breakfast','Lunch','Snack','Dinner'],
+    cookMethod:'Cooking method',cookMethods:['Ceramic hob','Airfryer','Oven','Microwave','No cooking'],
+    ingredients:'Ingredients you have (optional)',ingPlaceholder:'e.g: chicken, rice, broccoli...',
+    generateRecipe:'Generate Recipe',generatingRecipe:'Creating recipe...',
+    progressTitle:'My Progress',progressSub:'Analysis and measurement history',
+    noProgress:'No records yet. Do your first body analysis!',
+    deleteEntry:'Delete',installText:'📲 Install NutriAI on your phone for quick access',installBtn:'Install',
+    profileSavedTitle:'Saved Profile',nameLbl:'Name',goalLbl:'Goal',weightLbl:'Weight',heightLbl:'Height',
+  }
+};
+
+// ── Lang ──────────────────────────────────────────────────────────────────────
+function toggleLang() {
+  lang = lang === 'es' ? 'en' : 'es';
+  localStorage.setItem('nutriai_lang', lang);
+  applyLang();
+}
+
+function applyLang() {
+  const t = TR[lang];
+  document.getElementById('tagline').textContent = t.tagline;
+  document.getElementById('langBtn').textContent = t.langBtn;
+  t.nav.forEach((n,i) => document.getElementById('nav'+i).textContent = n);
+  document.getElementById('t-profileTitle').textContent = t.profileTitle;
+  document.getElementById('t-profileSub').textContent = t.profileSub;
+  document.getElementById('l-name').textContent = t.name;
+  document.getElementById('l-age').textContent = t.age;
+  document.getElementById('l-sex').textContent = t.sex;
+  document.getElementById('o-male').textContent = t.male;
+  document.getElementById('o-female').textContent = t.female;
+  document.getElementById('l-goal').textContent = t.goal;
+  t.goals.forEach((g,i) => { const el = document.getElementById('o-goal'+i); if(el) el.textContent = g; });
+  document.getElementById('l-weight').textContent = t.weight;
+  document.getElementById('l-height').textContent = t.height;
+  document.getElementById('l-activity').textContent = t.activity;
+  t.acts.forEach((a,i) => { const el = document.getElementById('o-act'+i); if(el) el.textContent = a; });
+  document.getElementById('l-sport').textContent = t.sport;
+  document.getElementById('t-save').textContent = t.save;
+  document.getElementById('t-savedLabel').textContent = t.savedLabel;
+  document.getElementById('t-uploadPhoto').textContent = t.uploadPhoto;
+  document.getElementById('t-uploadText').textContent = t.uploadText;
+  document.getElementById('t-photoNote').textContent = t.photoNote;
+  document.getElementById('t-measurements').textContent = t.measurements;
+  ['neck','chest','waist','hips','bicep','thigh','calf'].forEach(k => {
+    const el = document.getElementById('l-'+k); if(el) el.textContent = t[k];
+  });
+  document.getElementById('t-analyzeBody').textContent = t.analyzeBody;
+  document.getElementById('t-bodyResult').textContent = t.bodyResult;
+  document.getElementById('t-calTitle').textContent = t.calTitle;
+  document.getElementById('t-calSub').textContent = t.calSub;
+  document.getElementById('l-mealsCount').textContent = t.mealsCount;
+  t.mealsOpts.forEach((m,i) => { const s = document.getElementById('mealCount'); if(s && s.options[i]) s.options[i].text = m; });
+  document.getElementById('t-calculate').textContent = t.calculate;
+  document.getElementById('t-dailyCals').textContent = t.dailyCals;
+  document.getElementById('t-perMeal').textContent = t.perMeal;
+  document.getElementById('t-perMealTitle').textContent = t.perMeal;
+  document.getElementById('t-macros').textContent = t.macros;
+  document.getElementById('t-protein').textContent = t.protein;
+  document.getElementById('t-carbs').textContent = t.carbs;
+  document.getElementById('t-fats').textContent = t.fats;
+  document.getElementById('t-pm-prot').textContent = t.protein;
+  document.getElementById('t-pm-carb').textContent = t.carbs;
+  document.getElementById('t-pm-fat').textContent = t.fats;
+  document.getElementById('t-recipeTitle').textContent = t.recipeTitle;
+  document.getElementById('t-recipeSub').textContent = t.recipeSub;
+  document.getElementById('l-mealType').textContent = t.mealType;
+  t.mealTypes.forEach((m,i) => { const el = document.getElementById('o-mt'+i); if(el) el.textContent = m; });
+  document.getElementById('l-cookMethod').textContent = t.cookMethod;
+  t.cookMethods.forEach((c,i) => { const el = document.getElementById('o-cm'+i); if(el) el.textContent = c; });
+  document.getElementById('l-ingredients').textContent = t.ingredients;
+  document.getElementById('userIngredients').placeholder = t.ingPlaceholder;
+  document.getElementById('t-generateRecipe').textContent = t.generateRecipe;
+  document.getElementById('t-progressTitle').textContent = t.progressTitle;
+  document.getElementById('t-progressSub').textContent = t.progressSub;
+  document.getElementById('installText').textContent = t.installText;
+  document.getElementById('installBtn').textContent = t.installBtn;
+  renderProgress();
+}
+
+// ── Navigation ────────────────────────────────────────────────────────────────
+function setTab(i) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab'+i).classList.add('active');
+  document.getElementById('nav'+i).classList.add('active');
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+// ── Profile ───────────────────────────────────────────────────────────────────
+function saveProfile() {
+  const profile = {
+    name: document.getElementById('p-name').value,
+    age: document.getElementById('p-age').value,
+    sex: document.getElementById('p-sex').value,
+    goal: document.getElementById('p-goal').value,
+    weight: document.getElementById('p-weight').value,
+    height: document.getElementById('p-height').value,
+    activity: document.getElementById('p-activity').value,
+    sport: document.getElementById('p-sport').value,
+  };
+  save({ profile });
+  showToast('✅ ' + TR[lang].saved);
+  renderProfileCard(profile);
+}
+
+function renderProfileCard(p) {
+  const t = TR[lang];
+  const card = document.getElementById('profileSavedCard');
+  card.style.display = 'block';
+  document.getElementById('profileSavedContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+      ${[[t.nameLbl, p.name],[t.goalLbl, t.goals[parseInt(p.goal)]],[t.weightLbl, p.weight+' kg'],[t.heightLbl, p.height+' cm']].map(([k,v]) => `
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+          <span style="font-size:.82rem;color:rgba(255,255,255,.45)">${k}</span>
+          <span style="font-family:Syne,sans-serif;font-weight:700;font-size:.9rem;color:#00ff8c">${v||'—'}</span>
+        </div>`).join('')}
+    </div>`;
+}
+
+function loadProfile() {
+  const d = load();
+  if (!d.profile) return;
+  const p = d.profile;
+  document.getElementById('p-name').value = p.name || '';
+  document.getElementById('p-age').value = p.age || '';
+  document.getElementById('p-sex').value = p.sex || 'male';
+  document.getElementById('p-goal').value = p.goal || '0';
+  document.getElementById('p-weight').value = p.weight || '';
+  document.getElementById('p-height').value = p.height || '';
+  document.getElementById('p-activity').value = p.activity || '1';
+  document.getElementById('p-sport').value = p.sport || '';
+  renderProfileCard(p);
+}
+
+function getProfile() {
+  return {
+    name: document.getElementById('p-name').value,
+    age: document.getElementById('p-age').value,
+    sex: document.getElementById('p-sex').value,
+    goal: document.getElementById('p-goal').value,
+    weight: document.getElementById('p-weight').value,
+    height: document.getElementById('p-height').value,
+    activity: document.getElementById('p-activity').value,
+    sport: document.getElementById('p-sport').value,
+  };
+}
+
+// ── Photo ─────────────────────────────────────────────────────────────────────
+function handlePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    photoBase64 = reader.result.split(',')[1];
+    document.getElementById('uploadContent').innerHTML =
+      `<img src="${reader.result}" class="upload-preview">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Claude API ────────────────────────────────────────────────────────────────
+async function callClaude(messages, system) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, system, messages })
+  });
+  const data = await res.json();
+  return (data.content || []).map(b => b.text || '').join('');
+}
+
+// ── Body Analysis ─────────────────────────────────────────────────────────────
+async function analyzeBody() {
+  const p = getProfile();
+  const profileNote = document.getElementById('bodyProfileNote');
+  if (!p.weight || !p.age) { profileNote.style.display='block'; return; }
+  profileNote.style.display = 'none';
+
+  const btn = document.getElementById('analyzeBtn');
+  const t = TR[lang];
+  btn.disabled = true;
+  btn.innerHTML = `⏳ ${t.analyzing}`;
+
+  const measures = ['neck','chest','waist','hips','bicep','thigh','calf'];
+  const mText = measures.map(k => {
+    const v = document.getElementById('m-'+k).value;
+    return v ? `${k}: ${v} cm` : '';
+  }).filter(Boolean).join(', ');
+
+  const goalName = t.goals[parseInt(p.goal)];
+  const sexName = p.sex === 'male' ? (lang==='es'?'Masculino':'Male') : (lang==='es'?'Femenino':'Female');
+
+  const system = lang === 'es'
+    ? 'Eres un experto en composición corporal. Responde en español. Usa emojis para separar secciones. Sé concreto y da rangos realistas.'
+    : 'You are a body composition expert. Respond in English. Use emojis to separate sections. Be concrete and give realistic ranges.';
+
+  const prompt = lang === 'es'
+    ? `Analiza la composición corporal y estima % de grasa.\nDatos: Sexo: ${sexName}, Edad: ${p.age} años, Peso: ${p.weight} kg, Altura: ${p.height} cm.\nMedidas: ${mText||'No proporcionadas'}.\nObjetivo: ${goalName}.\n${photoBase64?'Se adjunta foto de progreso.':'Sin foto.'}\n\nProporciona: 1) % grasa estimado y categoría, 2) Masa muscular estimada, 3) IMC, 4) Evaluación y recomendaciones, 5) Metas recomendadas.`
+    : `Analyze body composition and estimate fat %.\nData: Sex: ${sexName}, Age: ${p.age} yrs, Weight: ${p.weight} kg, Height: ${p.height} cm.\nMeasurements: ${mText||'Not provided'}.\nGoal: ${goalName}.\n${photoBase64?'Progress photo attached.':'No photo.'}\n\nProvide: 1) Estimated fat % and category, 2) Estimated muscle mass, 3) BMI, 4) Evaluation and recommendations, 5) Recommended targets.`;
+
+  const messages = photoBase64
+    ? [{ role:'user', content:[
+        { type:'image', source:{ type:'base64', media_type:'image/jpeg', data:photoBase64 } },
+        { type:'text', text:prompt }
+      ]}]
+    : [{ role:'user', content:prompt }];
+
+  try {
+    const result = await callClaude(messages, system);
+    document.getElementById('bodyResultBox').textContent = result;
+    document.getElementById('bodyResultWrap').style.display = 'block';
+
+    // Save to progress
+    const entry = {
+      id: Date.now(),
+      date: new Date().toLocaleDateString(lang==='es'?'es-ES':'en-US'),
+      weight: p.weight,
+      summary: result.substring(0, 250) + '...'
+    };
+    const d = load();
+    const log = [entry, ...(d.progressLog||[])].slice(0, 20);
+    save({ progressLog: log });
+    renderProgress();
+  } catch(e) {
+    document.getElementById('bodyResultBox').textContent = lang==='es' ? 'Error al analizar. Intenta de nuevo.' : 'Analysis error. Try again.';
+    document.getElementById('bodyResultWrap').style.display = 'block';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `🔍 ${t.analyzeBody}`;
+}
+
+// ── Calories ──────────────────────────────────────────────────────────────────
+async function calculateCals() {
+  const p = getProfile();
+  const calProfileNote = document.getElementById('calProfileNote');
+  if (!p.weight || !p.height || !p.age) { calProfileNote.style.display='block'; return; }
+  calProfileNote.style.display='none';
+
+  const btn = document.getElementById('calBtn');
+  const t = TR[lang];
+  btn.disabled = true;
+  btn.innerHTML = `⏳ ${t.calculating}`;
+
+  const mealCount = document.getElementById('mealCount').value;
+  const actNames = t.acts;
+
+  const system = 'You are a sports nutritionist. Respond ONLY with a valid JSON object, no markdown, no explanation.';
+  const prompt = `Calculate nutritional plan:
+Sex: ${p.sex}, Age: ${p.age}, Weight: ${p.weight}kg, Height: ${p.height}cm,
+Activity: ${actNames[parseInt(p.activity)]}, Sport: ${p.sport||'none'},
+Goal: ${t.goals[parseInt(p.goal)]}, Meals/day: ${mealCount}.
+Return ONLY this JSON:
+{"tdee":number,"target_calories":number,"protein_g":number,"carbs_g":number,"fats_g":number,"protein_per_meal":number,"carbs_per_meal":number,"fats_per_meal":number,"cal_per_meal":number,"explanation_es":"brief in Spanish","explanation_en":"brief in English"}`;
+
+  try {
+    const raw = await callClaude([{ role:'user', content:prompt }], system);
+    const clean = raw.replace(/```json|```/g,'').trim();
+    calResult = JSON.parse(clean);
+    save({ calResult, mealCount: parseInt(mealCount) });
+    renderCalResult(calResult, parseInt(mealCount), t);
+  } catch(e) {
+    document.getElementById('calResultWrap').style.display = 'none';
+    showToast(lang==='es'?'Error calculando. Intenta de nuevo.':'Calculation error. Try again.');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `⚡ ${t.calculate}`;
+}
+
+function renderCalResult(r, meals, t) {
+  document.getElementById('cal-total').textContent = (r.target_calories||0).toLocaleString();
+  document.getElementById('cal-tdee').textContent = r.tdee;
+  document.getElementById('cal-permeal').textContent = r.cal_per_meal + ' kcal';
+  const total = r.target_calories || 1;
+  const pp = Math.round(r.protein_g*4/total*100);
+  const cp = Math.round(r.carbs_g*4/total*100);
+  const fp = Math.round(r.fats_g*9/total*100);
+  document.getElementById('cal-prot-val').textContent = `${r.protein_g}g (${pp}%)`;
+  document.getElementById('cal-carb-val').textContent = `${r.carbs_g}g (${cp}%)`;
+  document.getElementById('cal-fat-val').textContent = `${r.fats_g}g (${fp}%)`;
+  setTimeout(() => {
+    document.getElementById('bar-prot').style.width = pp+'%';
+    document.getElementById('bar-carb').style.width = cp+'%';
+    document.getElementById('bar-fat').style.width = fp+'%';
+  }, 50);
+  document.getElementById('pm-prot').textContent = r.protein_per_meal+'g';
+  document.getElementById('pm-carb').textContent = r.carbs_per_meal+'g';
+  document.getElementById('pm-fat').textContent = r.fats_per_meal+'g';
+  document.getElementById('cal-explanation').textContent = '💡 ' + (lang==='es' ? r.explanation_es : r.explanation_en);
+  document.getElementById('calResultWrap').style.display = 'block';
+}
+
+// ── Recipes ───────────────────────────────────────────────────────────────────
+async function generateRecipe() {
+  const btn = document.getElementById('recipeBtn');
+  const t = TR[lang];
+  btn.disabled = true;
+  btn.innerHTML = `⏳ ${t.generatingRecipe}`;
+
+  const p = getProfile();
+  const mealType = document.getElementById('mealType').value;
+  const cookMethod = document.getElementById('cookMethod').value;
+  const userIng = document.getElementById('userIngredients').value;
+  const goal = t.goals[parseInt(p.goal)];
+  const cals = calResult?.cal_per_meal || '~500';
+  const prot = calResult?.protein_per_meal || '~35';
+  const carb = calResult?.carbs_per_meal || '~50';
+  const fat = calResult?.fats_per_meal || '~15';
+
+  const system = lang==='es'
+    ? 'Eres un chef nutricionista. Responde en español. Usa emojis. Sé detallado con tiempos y temperaturas exactas.'
+    : 'You are a nutritionist chef. Respond in English. Use emojis. Be detailed with exact times and temperatures.';
+
+  const prompt = lang==='es'
+    ? `Crea una receta saludable para ${mealType} con método: ${cookMethod}.\nObjetivo: ${goal}. Macros por comida: ~${cals} kcal, Proteínas: ${prot}g, Carbohidratos: ${carb}g, Grasas: ${fat}g.\n${userIng?`Ingredientes disponibles: ${userIng}.`:''}\n\nIncluye: nombre del plato, ingredientes con cantidades exactas, instrucciones paso a paso específicas para ${cookMethod} (tiempos y temperaturas exactas), macros aproximados del plato, y tips útiles.`
+    : `Create a healthy recipe for ${mealType} using: ${cookMethod}.\nGoal: ${goal}. Macros per meal: ~${cals} kcal, Protein: ${prot}g, Carbs: ${carb}g, Fats: ${fat}g.\n${userIng?`Available ingredients: ${userIng}.`:''}\n\nInclude: dish name, ingredients with exact amounts, step-by-step instructions specific for ${cookMethod} (exact times and temperatures), approximate dish macros, and useful tips.`;
+
+  try {
+    const result = await callClaude([{ role:'user', content:prompt }], system);
+    const box = document.getElementById('recipeResultBox');
+    box.textContent = result;
+    box.style.display = 'block';
+  } catch {
+    showToast(lang==='es'?'Error generando receta.':'Error generating recipe.');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = `👨‍🍳 ${t.generateRecipe}`;
+}
+
+// ── Progress ──────────────────────────────────────────────────────────────────
+function renderProgress() {
+  const t = TR[lang];
+  const d = load();
+  const log = d.progressLog || [];
+  const container = document.getElementById('progressList');
+  if (!log.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div>${t.noProgress}</div></div>`;
+    return;
+  }
+  container.innerHTML = `<div class="progress-list">${log.map(e => `
+    <div class="progress-item">
+      <div class="progress-item-head">
+        <span class="progress-date">📅 ${e.date}</span>
+        <span class="progress-weight">${e.weight} kg</span>
+      </div>
+      <div class="progress-summary">${e.summary}</div>
+      <div style="margin-top:10px">
+        <button class="btn-ghost" onclick="deleteProgress(${e.id})">${t.deleteEntry}</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function deleteProgress(id) {
+  const d = load();
+  const log = (d.progressLog||[]).filter(e => e.id !== id);
+  save({ progressLog: log });
+  renderProgress();
+}
+
+// ── PWA Install ───────────────────────────────────────────────────────────────
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display = 'flex';
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('installBanner').style.display = 'none';
+    });
+  } else {
+    showToast(lang==='es'
+      ? '📱 En Safari: comparte → "Añadir a inicio". En Chrome: menú ⋮ → "Instalar app"'
+      : '📱 Safari: share → "Add to Home Screen". Chrome: menu ⋮ → "Install app"');
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  loadProfile();
+  applyLang();
+  renderProgress();
+  // Restore cal result
+  const d = load();
+  if (d.calResult) {
+    calResult = d.calResult;
+    renderCalResult(calResult, d.mealCount || 4, TR[lang]);
+  }
+});
+</script>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifest = {
+  name: "NutriAI",
+  short_name: "NutriAI",
+  description: "Tu asistente de salud y nutrición inteligente",
+  start_url: ".",
+  display: "standalone",
+  background_color: "#080b12",
+  theme_color: "#080b12",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23080b12'/><text y='72' x='10' font-size='75'>🥗</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23080b12'/><text y='72' x='10' font-size='75'>🥗</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+const url = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest'; link.href = url;
+document.head.appendChild(link);
+</script>
+
+</body>
+</html>
